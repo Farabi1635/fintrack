@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
@@ -5,10 +7,10 @@ class FintrackMark extends StatelessWidget {
   final double size;
   const FintrackMark({super.key, this.size = 96});
   @override
-  Widget build(BuildContext context) => CustomPaint(size: Size.square(size), painter: _MarkPainter());
+  Widget build(BuildContext context) => CustomPaint(size: Size.square(size), painter: FintrackMarkPainter());
 }
 
-class _MarkPainter extends CustomPainter {
+class FintrackMarkPainter extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     final u = s.width / 512;
@@ -54,4 +56,13 @@ class _MarkPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter old) => false;
+}
+
+/// Logo sebagai gambar PNG (dipakai untuk kop file PDF).
+Future<Uint8List> fintrackLogoPng({int size = 256}) async {
+  final rec = ui.PictureRecorder();
+  FintrackMarkPainter().paint(Canvas(rec), Size.square(size.toDouble()));
+  final img = await rec.endRecording().toImage(size, size);
+  final data = await img.toByteData(format: ui.ImageByteFormat.png);
+  return data!.buffer.asUint8List();
 }
