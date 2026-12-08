@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
 
 class C {
+  // Aksen biru (tombol, chip terpilih, menu, logo)
   static const mint = Color(0xFFDBEAFE);
   static const sage = Color(0xFF93C5FD);
   static const forest = Color(0xFF1D4ED8);
-  static const cream = Color(0xFFF4F8FF);
-  static const charcoal = Color(0xFF0F2347);
-  static const income = Color(0xFF2563EB);
-  static const expense = Color(0xFF0284C7);
   static const blue = Color(0xFF60A5FA);
   static const amber = Color(0xFFBAE6FD);
+  // Latar & teks netral (bukan biru)
+  static const cream = Color(0xFFF5F6F8);
+  static const charcoal = Color(0xFF111827);
   static const grey = Color(0xFF64748B);
-  static const darkBg = Color(0xFF0B1630);
-  static const darkCard = Color(0xFF14274E);
+  static const darkBg = Color(0xFF111418);
+  static const darkCard = Color(0xFF1B1F26);
+  // Angka: hijau = pemasukan, merah = pengeluaran
+  static const income = Color(0xFF16A34A);
+  static const expense = Color(0xFFDC2626);
 }
 
 class AppTheme {
@@ -25,29 +28,29 @@ class AppTheme {
       brightness: b,
       primary: d ? C.sage : C.forest,
       onPrimary: d ? C.charcoal : Colors.white,
-      primaryContainer: d ? C.forest : C.mint,
-      onPrimaryContainer: d ? C.mint : C.charcoal,
-      secondary: d ? C.blue : C.income,
+      primaryContainer: d ? const Color(0xFF1E3A8A) : C.mint,
+      onPrimaryContainer: d ? C.mint : const Color(0xFF1E3A8A),
+      secondary: d ? C.blue : C.forest,
       onSecondary: d ? C.charcoal : Colors.white,
       secondaryContainer: d ? const Color(0xFF1E3A8A) : C.mint,
-      onSecondaryContainer: d ? C.mint : C.charcoal,
+      onSecondaryContainer: d ? C.mint : const Color(0xFF1E3A8A),
       tertiary: C.expense,
       onTertiary: Colors.white,
       error: d ? const Color(0xFFFFB4AB) : const Color(0xFFBA1A1A),
       onError: d ? const Color(0xFF690005) : Colors.white,
       surface: d ? C.darkCard : Colors.white,
-      onSurface: d ? C.cream : C.charcoal,
-      onSurfaceVariant: d ? const Color(0xFFB6C6E3) : const Color(0xFF475569),
+      onSurface: d ? const Color(0xFFF3F4F6) : C.charcoal,
+      onSurfaceVariant: d ? const Color(0xFFB8C0CC) : const Color(0xFF4B5563),
       surfaceContainerLowest: d ? C.darkBg : Colors.white,
-      surfaceContainerLow: d ? C.darkCard : const Color(0xFFF8FAFF),
-      surfaceContainer: d ? const Color(0xFF1A2F5C) : const Color(0xFFEFF5FF),
-      surfaceContainerHigh: d ? const Color(0xFF1E3A66) : const Color(0xFFE5EEFF),
-      surfaceContainerHighest: d ? const Color(0xFF254477) : const Color(0xFFDBE7FB),
-      outline: d ? C.grey : const Color(0xFF94A3B8),
-      outlineVariant: d ? const Color(0xFF2B4373) : const Color(0xFFD5E2F7),
+      surfaceContainerLow: d ? const Color(0xFF1B1F26) : const Color(0xFFF8F9FA),
+      surfaceContainer: d ? const Color(0xFF20252C) : const Color(0xFFF1F3F5),
+      surfaceContainerHigh: d ? const Color(0xFF262C35) : const Color(0xFFE9ECEF),
+      surfaceContainerHighest: d ? const Color(0xFF2D343E) : const Color(0xFFE1E5EA),
+      outline: d ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF),
+      outlineVariant: d ? const Color(0xFF343B46) : const Color(0xFFE5E7EB),
       shadow: Colors.black,
       scrim: Colors.black,
-      inverseSurface: d ? C.cream : C.charcoal,
+      inverseSurface: d ? const Color(0xFFF3F4F6) : C.charcoal,
       onInverseSurface: d ? C.charcoal : C.cream,
       inversePrimary: d ? C.forest : C.sage,
       surfaceTint: Colors.transparent,
@@ -80,7 +83,7 @@ class AppTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: scheme.surface,
-        indicatorColor: d ? C.forest : C.mint,
+        indicatorColor: d ? const Color(0xFF1E3A8A) : C.mint,
         labelTextStyle: WidgetStateProperty.all(const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
       ),
       snackBarTheme: SnackBarThemeData(
