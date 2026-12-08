@@ -4,6 +4,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import '../../database/models/models.dart';
 import '../state/app_state.dart';
+import '../widgets/logo.dart';
 import '../utils/format.dart';
 
 class ExportService {
@@ -73,12 +74,21 @@ class ExportService {
       ]);
     }
 
+    final logo = pw.MemoryImage(await fintrackLogoPng());
     final doc = pw.Document();
     doc.addPage(pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
       margin: const pw.EdgeInsets.all(32),
       build: (ctx) => [
+        pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.center, children: [
+        pw.Image(logo, width: 46, height: 46),
+        pw.SizedBox(width: 12),
+        pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
         pw.Text('FINTRACK', style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold, color: blue)),
+        pw.Text('Manage Money, Live Better.', style: const pw.TextStyle(fontSize: 9)),
+          ]),
+        ]),
+        pw.SizedBox(height: 8),
         pw.Text('Laporan Keuangan'),
         pw.Text('Periode: $label', style: bold),
         pw.Text('Pengguna: ${s.userName}  |  Dicetak: ${dateShort(DateTime.now())}', style: const pw.TextStyle(fontSize: 10)),
