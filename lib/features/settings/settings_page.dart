@@ -10,6 +10,7 @@ import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/fcard.dart';
+import '../../core/widgets/logo.dart';
 import '../categories/categories_page.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -108,7 +109,21 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
     return ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 24), children: [
-      const Text('Pengaturan', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+            const Text('Pengaturan', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 16),
+      FCard(
+        child: Row(children: [
+          const FintrackMark(size: 56),
+          const SizedBox(width: 14),
+          const Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('FINTRACK', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: 2)),
+              SizedBox(height: 2),
+              Text('Manage Money, Live Better.', style: TextStyle(color: C.grey, fontSize: 13)),
+            ]),
+          ),
+        ]),
+      ),
       const SizedBox(height: 16),
       _Section('Profil & Saldo', [
         _Row(Icons.person_rounded, 'Nama pengguna', s.userName, () => _editName(context, s)),
@@ -155,6 +170,7 @@ class SettingsPage extends StatelessWidget {
       _Section('Tentang', [
         _Row(Icons.info_rounded, 'Informasi aplikasi', 'v1.0.0', () => showAboutDialog(
               context: context,
+              applicationIcon: const FintrackMark(size: 48),
               applicationName: 'FINTRACK',
               applicationVersion: '1.0.0',
               children: const [Text('Manage Money, Live Better.\nSeluruh data tersimpan lokal di perangkat Anda.')],
