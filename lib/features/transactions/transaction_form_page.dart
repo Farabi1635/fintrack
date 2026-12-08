@@ -18,11 +18,10 @@ class TransactionFormPage extends StatefulWidget {
 }
 
 class _TransactionFormPageState extends State<TransactionFormPage> {
-  late final TextEditingController _amount =
-           TextEditingController(
-          text: widget.tx != null
-              ? formatDigits(widget.tx!.amount)
-              : (widget.initialAmount != null ? formatDigits(widget.initialAmount!) : '')); 
+  late final TextEditingController _amount = TextEditingController(
+      text: widget.tx != null
+          ? formatDigits(widget.tx!.amount)
+          : (widget.initialAmount != null ? formatDigits(widget.initialAmount!) : ''));
   late final TextEditingController _note = TextEditingController(text: widget.tx?.note ?? '');
   late DateTime _date = widget.tx?.date ?? DateTime.now();
   int? _catId;
@@ -46,7 +45,7 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
 
   Future<void> _pickDate() async {
     final d = await showDatePicker(
-      context: context, initialDate: _date, firstDate: DateTime(2000), lastDate: DateTime(2100));
+        context: context, initialDate: _date, firstDate: DateTime(2000), lastDate: DateTime(2100));
     if (d != null) setState(() => _date = d);
   }
 
@@ -125,23 +124,30 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
         ]),
-        if (_catErr != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(_catErr!, style: const TextStyle(color: C.expense, fontSize: 12))),
+        if (_catErr != null)
+          Padding(padding: const EdgeInsets.only(top: 6), child: Text(_catErr!, style: const TextStyle(color: C.expense, fontSize: 12))),
         const SizedBox(height: 20),
         const Text('Tanggal', style: TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
-           FCard(
-        child: Column(children: [
-          Row(children: [
-            const Text('Saldo awal periode', style: TextStyle(color: C.grey)),
-            const Spacer(),
-            Text(rp(s.balanceUntil(start)), style: const TextStyle(fontWeight: FontWeight.w700)),
+        FCard(
+          onTap: _pickDate,
+          child: Row(children: [
+            const Icon(Icons.calendar_today_rounded, size: 20, color: C.grey),
+            const SizedBox(width: 12),
+            Text(dateLong(_date)),
           ]),
-          const SizedBox(height: 8),
-          Row(children: [
-            const Text('Saldo akhir periode', style: TextStyle(color: C.grey)),
-            const Spacer(),
-            Text(rp(s.balanceUntil(end)), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: s.balanceUntil(end) < 0 ? r : null)),
-          ]),
-        ]),
-      ),
+        ),
+        const SizedBox(height: 20),
+        const Text('Catatan (opsional)', style: TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        TextField(controller: _note, maxLines: 2, maxLength: 120, decoration: const InputDecoration(hintText: 'Tulis catatan...')),
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: _save,
+          style: FilledButton.styleFrom(backgroundColor: col, foregroundColor: Colors.white),
+          child: Text(_edit ? 'Simpan Perubahan' : 'Simpan'),
+        ),
+      ]),
+    );
+  }
 }
