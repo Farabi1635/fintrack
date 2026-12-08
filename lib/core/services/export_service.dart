@@ -25,60 +25,80 @@ class ExportService {
     return Uint8List.fromList(utf8.encode(b.toString()));
   }
 
-  static List<TransactionItem> inMonth(AppState s, DateTime month) {
-    final end = DateTime(month.year, month.month + 1, 1);
-    final l = s.txs.where((t) => !t.date.isBefore(month) && t.date.isBefore(end)).toList();
-    l.sort((a, b) => a.date.compareTo(b.date));
+  /// Transaksi pada rentang [start, end) diurutkan dari tanggal terlama.
+  static List<TransactionItem> inRange(AppState s, DateTime start, DateTime end) {
+    final l = s.txs.where((t) => !t.date.isBefore(start) && t.date.isBefore(end)).toList();
+    l.sort((a, b) {
+      final c = a.date.compareTo(b.date);
+      return c != 0 ? c : (a.id ?? 0).compareTo(b.id ?? 0);
+    });
     return l;
   }
 
-  static Future<Uint8List> pdf(AppState s, DateTime month) async {
-    final end = DateTime(month.year, month.month + 1, 1);
-    final list = inMonth(s, month);
-    final inc = s.sum('income', month, end);
-    final exp = s.sum('expense', month, end);
-    final byCat = <int, int>{};
-    for (final t in list) {
-      if (t.type == 'expense') byCat[t.categoryId] = (byCat[t.categoryId] ?? 0) + t.amount;
-    }
-    final cats = byCat.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
-    final green = PdfColor.fromHex('#527D68');
+  static Future<Uint8List> pdf(AppState s, DateTime start, DateTime end, String label) async {
+    final list = inRange(s, start, end);
+    final inc = s.sum('income', start, end);
+    final exp = s.sum('expense', start, end);
+    final net = inc - exp;
+    final blue = PdfColor.fromHex('#1D4ED8');
     final bold = pw.TextStyle(fontWeight: pw.FontWeight.bold);
+    final headStyle = pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.white);
+
+    Map<int, int> byCat(String type) {
+      final m = <int, int>{};
+      for (final t in list) {
+        if (t.type == type) m[t.categoryId] = (m[t.categoryId] ?? 0) + t.amount;
+      }
+      return m;
+    }
+
+    pw.Widget catTable(String title, Map<int, int> m, int total) {
+      final e = m.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+      return pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+        pw.Text(title, style: bold),
+        pw.SizedBox(height: 6),
+        if (e.isEmpty)
+          pw.Text('Tidak ada data.')
+        else
+          pw.TableHelper.fromTextArray(
+            headers: ['Kategori', 'Nominal', '%'],
+            headerStyle: headStyle,
+            headerDecoration: pw.BoxDecoration(color: blue),
+            cellAlignments: {1: pw.Alignment.centerRight, 2: pw.Alignment.centerRight},
+            data: [
+              for (final x in e) [s.cat(x.key)?.name ?? '-', rp(x.value), '${(x.value * 100 / total).toStringAsFixed(1)}%']
+            ],
+          ),
+        pw.SizedBox(height: 16),
+      ]);
+    }
 
     final doc = pw.Document();
     doc.addPage(pw.MultiPage(
       pageFormat: PdfPageFormat.a4,
       margin: const pw.EdgeInsets.all(32),
       build: (ctx) => [
-        pw.Text('FINTRACK', style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold, color: green)),
-        pw.Text('Laporan Keuangan - ${monthYear(month)}'),
-        pw.Text('Pengguna: ${s.userName}', style: const pw.TextStyle(fontSize: 10)),
+        pw.Text('FINTRACK', style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold, color: blue)),
+        pw.Text('Laporan Keuangan'),
+        pw.Text('Periode: $label', style: bold),
+        pw.Text('Pengguna: ${s.userName}  |  Dicetak: ${dateShort(DateTime.now())}', style: const pw.TextStyle(fontSize: 10)),
         pw.SizedBox(height: 16),
         pw.TableHelper.fromTextArray(
           headerCount: 0,
           cellStyle: const pw.TextStyle(fontSize: 11),
           cellAlignments: {1: pw.Alignment.centerRight},
           data: [
-            ['Saldo awal bulan', rp(s.balanceUntil(month))],
+            ['Saldo awal periode', rp(s.balanceUntil(start))],
             ['Total pemasukan', rp(inc)],
             ['Total pengeluaran', rp(exp)],
-            ['Saldo akhir', rp(s.balanceUntil(end))],
+            ['Selisih', '${net >= 0 ? '+' : '-'}${rp(net.abs())}'],
+            ['Saldo akhir periode', rp(s.balanceUntil(end))],
+            ['Jumlah transaksi', '${list.length}'],
           ],
         ),
         pw.SizedBox(height: 18),
-        pw.Text('Pengeluaran per kategori', style: bold),
-        pw.SizedBox(height: 6),
-        if (cats.isEmpty)
-          pw.Text('Tidak ada pengeluaran.')
-        else
-          pw.TableHelper.fromTextArray(
-            headers: ['Kategori', 'Nominal', '%'],
-            headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.white),
-            headerDecoration: pw.BoxDecoration(color: green),
-            cellAlignments: {1: pw.Alignment.centerRight, 2: pw.Alignment.centerRight},
-            data: [for (final e in cats) [s.cat(e.key)?.name ?? '-', rp(e.value), '${(e.value * 100 / exp).toStringAsFixed(1)}%']],
-          ),
-        pw.SizedBox(height: 18),
+        catTable('Pemasukan per kategori', byCat('income'), inc),
+        catTable('Pengeluaran per kategori', byCat('expense'), exp),
         pw.Text('Daftar transaksi', style: bold),
         pw.SizedBox(height: 6),
         if (list.isEmpty)
@@ -86,8 +106,8 @@ class ExportService {
         else
           pw.TableHelper.fromTextArray(
             headers: ['Tanggal', 'Jenis', 'Kategori', 'Catatan', 'Nominal'],
-            headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, color: PdfColors.white),
-            headerDecoration: pw.BoxDecoration(color: green),
+            headerStyle: headStyle,
+            headerDecoration: pw.BoxDecoration(color: blue),
             cellStyle: const pw.TextStyle(fontSize: 9),
             cellAlignments: {4: pw.Alignment.centerRight},
             data: [
