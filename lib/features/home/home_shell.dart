@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../calculator/calculator_page.dart';
 import '../dashboard/dashboard_page.dart';
 import '../reports/reports_page.dart';
 import '../settings/settings_page.dart';
@@ -20,6 +21,7 @@ class _HomeShellState extends State<HomeShell> {
         child: IndexedStack(index: _i, children: [
           DashboardPage(onSeeAll: () => setState(() => _i = 1)),
           const TransactionsPage(),
+          const CalculatorPage(),
           const ReportsPage(),
           const SettingsPage(),
         ]),
@@ -30,6 +32,7 @@ class _HomeShellState extends State<HomeShell> {
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Beranda'),
           NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long_rounded), label: 'Transaksi'),
+          NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate_rounded), label: 'Kalkulator'),
           NavigationDestination(icon: Icon(Icons.bar_chart_outlined), selectedIcon: Icon(Icons.bar_chart_rounded), label: 'Laporan'),
           NavigationDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings_rounded), label: 'Pengaturan'),
         ],
