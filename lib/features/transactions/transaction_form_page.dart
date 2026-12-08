@@ -11,14 +11,18 @@ import '../../database/models/models.dart';
 class TransactionFormPage extends StatefulWidget {
   final String type; // income | expense
   final TransactionItem? tx;
-  const TransactionFormPage({super.key, required this.type, this.tx});
+  final int? initialAmount;
+  const TransactionFormPage({super.key, required this.type, this.tx, this.initialAmount});
   @override
   State<TransactionFormPage> createState() => _TransactionFormPageState();
 }
 
 class _TransactionFormPageState extends State<TransactionFormPage> {
   late final TextEditingController _amount =
-      TextEditingController(text: widget.tx == null ? '' : formatDigits(widget.tx!.amount));
+           TextEditingController(
+          text: widget.tx != null
+              ? formatDigits(widget.tx!.amount)
+              : (widget.initialAmount != null ? formatDigits(widget.initialAmount!) : '')); 
   late final TextEditingController _note = TextEditingController(text: widget.tx?.note ?? '');
   late DateTime _date = widget.tx?.date ?? DateTime.now();
   int? _catId;
@@ -125,21 +129,19 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
         const SizedBox(height: 20),
         const Text('Tanggal', style: TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
-        FCard(
-          onTap: _pickDate,
-          child: Row(children: [
-            const Icon(Icons.calendar_today_rounded, size: 20, color: C.grey),
-            const SizedBox(width: 12),
-            Text(dateLong(_date)),
+           FCard(
+        child: Column(children: [
+          Row(children: [
+            const Text('Saldo awal periode', style: TextStyle(color: C.grey)),
+            const Spacer(),
+            Text(rp(s.balanceUntil(start)), style: const TextStyle(fontWeight: FontWeight.w700)),
           ]),
-        ),
-        const SizedBox(height: 20),
-        const Text('Catatan (opsional)', style: TextStyle(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 8),
-        TextField(controller: _note, maxLines: 2, maxLength: 120, decoration: const InputDecoration(hintText: 'Tulis catatan...')),
-        const SizedBox(height: 16),
-        FilledButton(onPressed: _save, style: FilledButton.styleFrom(backgroundColor: col), child: Text(_edit ? 'Simpan Perubahan' : 'Simpan')),
-      ]),
-    );
-  }
+          const SizedBox(height: 8),
+          Row(children: [
+            const Text('Saldo akhir periode', style: TextStyle(color: C.grey)),
+            const Spacer(),
+            Text(rp(s.balanceUntil(end)), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: s.balanceUntil(end) < 0 ? r : null)),
+          ]),
+        ]),
+      ),
 }
