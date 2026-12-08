@@ -42,9 +42,10 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
           child: ScaleTransition(
             scale: Tween(begin: 0.85, end: 1.0).animate(fade),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const FintrackMark(size: 112),
+              const FintrackMark(size: 120),
               const SizedBox(height: 22),
-              Text('FINTRACK', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: 4, color: dark ? C.cream : C.charcoal)),
+              Text('FINTRACK',
+                  style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: 4, color: dark ? C.cream : C.charcoal)),
               const SizedBox(height: 6),
               Text('Manage Money, Live Better.', style: TextStyle(fontSize: 14, color: dark ? C.sage : C.forest)),
             ]),
