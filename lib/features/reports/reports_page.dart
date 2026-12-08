@@ -9,8 +9,7 @@ import '../../core/utils/format.dart';
 import '../../core/utils/icons.dart';
 import '../../core/widgets/fcard.dart';
 
-const _palette = [C.expense, C.blue, C.amber, C.sage, C.income, C.forest, C.grey, Color(0xFFB79CCB)];
-
+const _palette = [Color(0xFF1D4ED8), Color(0xFF3B82F6), Color(0xFF60A5FA), Color(0xFF93C5FD), Color(0xFF1E3A8A), Color(0xFF0EA5E9), Color(0xFF0369A1), Color(0xFFBFDBFE)];
 class ReportsPage extends StatefulWidget {
   const ReportsPage({super.key});
   @override
