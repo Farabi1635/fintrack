@@ -5,6 +5,7 @@ import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/fcard.dart';
+import '../../core/widgets/logo.dart';
 import '../../core/widgets/tx_tile.dart';
 import '../transactions/transaction_form_page.dart';
 
@@ -28,8 +29,16 @@ class DashboardPage extends StatelessWidget {
     final s = context.watch<AppState>();
     final recent = s.txs.take(5).toList();
     return ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 24), children: [
-      Text('${_greeting()},', style: const TextStyle(color: C.grey)),
-      Text(s.userName, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+            Row(children: [
+        const FintrackMark(size: 44),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${_greeting()},', style: const TextStyle(color: C.grey)),
+            Text(s.userName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+          ]),
+        ),
+      ]),
       const SizedBox(height: 16),
       // saldo
       Container(
