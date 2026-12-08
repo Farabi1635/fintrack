@@ -29,7 +29,7 @@ class DashboardPage extends StatelessWidget {
     final s = context.watch<AppState>();
     final recent = s.txs.take(5).toList();
     return ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 24), children: [
-            Row(children: [
+      Row(children: [
         const FintrackMark(size: 44),
         const SizedBox(width: 12),
         Expanded(
@@ -40,26 +40,23 @@ class DashboardPage extends StatelessWidget {
         ),
       ]),
       const SizedBox(height: 16),
-      // saldo
-      Container(
-        padding: const EdgeInsets.all(22),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          gradient: const LinearGradient(colors: [C.forest, Color(0xFF1E3A8A)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-          boxShadow: [BoxShadow(color: C.forest.withOpacity(0.3), blurRadius: 18, offset: const Offset(0, 8))],
-        ),
+      // saldo (kartu netral)
+      FCard(
+        padding: const EdgeInsets.all(20),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            const Text('Total saldo', style: TextStyle(color: C.mint)),
+            const Text('Total saldo', style: TextStyle(color: C.grey)),
             const Spacer(),
             InkWell(
               onTap: s.toggleHide,
-              child: Icon(s.hideBalance ? Icons.visibility_off_rounded : Icons.visibility_rounded, color: C.mint, size: 22),
+              child: Icon(s.hideBalance ? Icons.visibility_off_rounded : Icons.visibility_rounded, color: C.grey, size: 22),
             ),
           ]),
           const SizedBox(height: 8),
-          Text(s.hideBalance ? 'Rp ••••••••' : rp(s.balance),
-              style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800)),
+          Text(
+            s.hideBalance ? 'Rp ••••••••' : rp(s.balance),
+            style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: s.balance < 0 ? C.expense : null),
+          ),
         ]),
       ),
       const SizedBox(height: 16),
@@ -102,12 +99,12 @@ class DashboardPage extends StatelessWidget {
       Row(children: [
         Expanded(child: FilledButton.icon(
           onPressed: () => _add(context, 'income'),
-          style: FilledButton.styleFrom(backgroundColor: C.income),
+          style: FilledButton.styleFrom(backgroundColor: C.income, foregroundColor: Colors.white),
           icon: const Icon(Icons.add_rounded), label: const Text('Pemasukan'))),
         const SizedBox(width: 12),
         Expanded(child: FilledButton.icon(
           onPressed: () => _add(context, 'expense'),
-          style: FilledButton.styleFrom(backgroundColor: C.expense),
+          style: FilledButton.styleFrom(backgroundColor: C.expense, foregroundColor: Colors.white),
           icon: const Icon(Icons.remove_rounded), label: const Text('Pengeluaran'))),
       ]),
       const SizedBox(height: 22),
