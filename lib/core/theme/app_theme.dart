@@ -19,10 +19,11 @@ class C {
 }
 
 class AppTheme {
-  static ThemeData get light => _build(Brightness.light);
-  static ThemeData get dark => _build(Brightness.dark);
+  /// [font] kosong/null = font bawaan sistem.
+  static ThemeData light([String? font]) => _build(Brightness.light, font);
+  static ThemeData dark([String? font]) => _build(Brightness.dark, font);
 
-  static ThemeData _build(Brightness b) {
+  static ThemeData _build(Brightness b, String? font) {
     final d = b == Brightness.dark;
     final scheme = ColorScheme(
       brightness: b,
@@ -59,6 +60,7 @@ class AppTheme {
       useMaterial3: true,
       brightness: b,
       colorScheme: scheme,
+      fontFamily: (font == null || font.isEmpty) ? null : font,
       scaffoldBackgroundColor: d ? C.darkBg : C.cream,
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
