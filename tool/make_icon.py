@@ -1,4 +1,4 @@
-"""Membuat logo FINTRACK (biru) sebagai PNG: ikon aplikasi + foreground adaptive Android.
+"""Membuat logo FINTRACK (biru) sebagai PNG: ikon Android, foreground adaptive Android, dan ikon iOS.
 Pemakaian: python tool/make_icon.py [folder_tujuan]   (default: assets/branding)"""
 import os
 import sys
@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 SS = 4  # supersampling untuk tepi halus
 
 
-def render(size, bg, k):
+def render(size, bg, k, rounded=True):
     n = size * SS
     f = n / 512
     im = Image.new("RGBA", (n, n), (0, 0, 0, 0))
@@ -18,9 +18,12 @@ def render(size, bg, k):
         for y in range(n):
             t = y / (n - 1)
             gd.line([(0, y), (n, y)], fill=tuple(int(a + (b - a) * t) for a, b in zip(top, bot)) + (255,))
-        m = Image.new("L", (n, n), 0)
-        ImageDraw.Draw(m).rounded_rectangle([0, 0, n - 1, n - 1], radius=134 * f, fill=255)
-        im.paste(g, (0, 0), m)
+        if rounded:
+            m = Image.new("L", (n, n), 0)
+            ImageDraw.Draw(m).rounded_rectangle([0, 0, n - 1, n - 1], radius=134 * f, fill=255)
+            im.paste(g, (0, 0), m)
+        else:
+            im.paste(g, (0, 0))
     d = ImageDraw.Draw(im)
 
     def p(x, y):
@@ -43,4 +46,6 @@ if __name__ == "__main__":
     os.makedirs(out, exist_ok=True)
     render(1024, True, 1.0).save(os.path.join(out, "app_icon.png"))
     render(1024, False, 0.9).save(os.path.join(out, "icon_foreground.png"))
+    # iOS: ikon persegi penuh tanpa transparansi (iOS membulatkan sendiri)
+    render(1024, True, 1.0, rounded=False).convert("RGB").save(os.path.join(out, "ios_icon.png"))
     print("ok", out)
