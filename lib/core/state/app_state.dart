@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../database/database_helper.dart';
 import '../../database/models/models.dart';
+import '../utils/currency.dart';
 
 enum Period { day, week, month, year }
 
@@ -24,6 +25,8 @@ class AppState extends ChangeNotifier {
   int initialBalance = 0;
   ThemeMode themeMode = ThemeMode.system;
   bool hideBalance = false;
+  String currencyCode = 'IDR';
+  String fontFamily = ''; // kosong = font bawaan sistem
   Period period = Period.month;
   List<Category> categories = [];
   List<TransactionItem> txs = [];
@@ -32,6 +35,7 @@ class AppState extends ChangeNotifier {
     _prefs = await SharedPreferences.getInstance();
     themeMode = ThemeMode.values[_prefs.getInt('theme') ?? 0];
     hideBalance = _prefs.getBool('hide_balance') ?? false;
+    fontFamily = _prefs.getString('font') ?? '';
     await _loadSettings();
     await reload();
   }
@@ -39,6 +43,9 @@ class AppState extends ChangeNotifier {
   Future<void> _loadSettings() async {
     userName = await _db.getSetting('user_name') ?? 'Pengguna';
     initialBalance = int.tryParse(await _db.getSetting('initial_balance') ?? '') ?? 0;
+    final cur = currencyByCode(await _db.getSetting('currency') ?? 'IDR');
+    currencyCode = cur.code;
+    currentCurrency = cur;
   }
 
   /// Dipanggil setelah restore: muat ulang pengaturan + data.
@@ -71,6 +78,20 @@ class AppState extends ChangeNotifier {
   Future<void> setInitialBalance(int v) async {
     initialBalance = v;
     await _db.setSetting('initial_balance', '$v');
+    notifyListeners();
+  }
+
+  Future<void> setCurrency(String code) async {
+    final cur = currencyByCode(code);
+    currencyCode = cur.code;
+    currentCurrency = cur;
+    await _db.setSetting('currency', cur.code);
+    notifyListeners();
+  }
+
+  Future<void> setFont(String family) async {
+    fontFamily = family;
+    await _prefs.setString('font', family);
     notifyListeners();
   }
 
@@ -115,13 +136,15 @@ class AppState extends ChangeNotifier {
     await _db.clearAll();
     await _prefs.remove('theme');
     await _prefs.remove('hide_balance');
+    await _prefs.remove('font');
     themeMode = ThemeMode.system;
     hideBalance = false;
+    fontFamily = '';
     await _loadSettings();
     await reload();
   }
 
-  // ---- perhitungan (semua integer Rupiah)
+  // ---- perhitungan (semua integer)
   int sum(String type, DateTime a, DateTime b) => txs
       .where((t) => t.type == type && !t.date.isBefore(a) && t.date.isBefore(b))
       .fold(0, (s, t) => s + t.amount);
