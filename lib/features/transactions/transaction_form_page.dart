@@ -106,7 +106,7 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly, RupiahInputFormatter()],
           style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: col),
-          decoration: InputDecoration(prefixText: 'Rp ', hintText: '0', errorText: _amountErr),
+          decoration: InputDecoration(prefixText: '${currentCurrency.label} ', hintText: '0', errorText: _amountErr),
         ),
         const SizedBox(height: 20),
         const Text('Kategori', style: TextStyle(fontWeight: FontWeight.w700)),
