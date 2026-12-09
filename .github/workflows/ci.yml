@@ -10,6 +10,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Unduh font
+        run: bash tool/get_fonts.sh
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
