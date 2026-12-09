@@ -9,11 +9,12 @@ class FintrackApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mode = context.select<AppState, ThemeMode>((s) => s.themeMode);
+    final font = context.select<AppState, String>((s) => s.fontFamily);
     return MaterialApp(
       title: 'FINTRACK',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
+      theme: AppTheme.light(font),
+      darkTheme: AppTheme.dark(font),
       themeMode: mode,
       home: const SplashPage(),
     );
