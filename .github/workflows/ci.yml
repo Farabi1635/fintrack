@@ -46,7 +46,16 @@ jobs:
         run: |
           pip install pillow
           python tool/make_icon.py
-          dart run flutter_launcher_icons
+          cat > flutter_launcher_icons-android.yaml <<'EOF'
+          flutter_launcher_icons:
+            android: true
+            ios: false
+            image_path: "assets/branding/app_icon.png"
+            adaptive_icon_background: "#1D4ED8"
+            adaptive_icon_foreground: "assets/branding/icon_foreground.png"
+            min_sdk_android: 21
+          EOF
+          dart run flutter_launcher_icons -f flutter_launcher_icons-android.yaml
           sed -i 's/android:label="fintrack"/android:label="FINTRACK"/' android/app/src/main/AndroidManifest.xml
 
       - name: Analyze
