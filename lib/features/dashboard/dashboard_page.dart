@@ -28,6 +28,7 @@ class DashboardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
     final recent = s.txs.take(5).toList();
+    final cur = currentCurrency.label;
     return ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 24), children: [
       Row(children: [
         const FintrackMark(size: 44),
@@ -54,7 +55,7 @@ class DashboardPage extends StatelessWidget {
           ]),
           const SizedBox(height: 8),
           Text(
-            s.hideBalance ? 'Rp ••••••••' : rp(s.balance),
+            s.hideBalance ? '$cur ••••••••' : rp(s.balance),
             style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: s.balance < 0 ? C.expense : null),
           ),
         ]),
@@ -85,11 +86,13 @@ class DashboardPage extends StatelessWidget {
       const SizedBox(height: 16),
       FCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            const Text('Grafik keuangan', style: TextStyle(fontWeight: FontWeight.w700)),
-            const Spacer(),
-            const _Dot(C.income), const Text(' Masuk  ', style: TextStyle(fontSize: 12, color: C.grey)),
-            const _Dot(C.expense), const Text(' Keluar', style: TextStyle(fontSize: 12, color: C.grey)),
+          const Row(children: [
+            Text('Grafik keuangan', style: TextStyle(fontWeight: FontWeight.w700)),
+            Spacer(),
+            _Dot(C.income),
+            Text(' Masuk  ', style: TextStyle(fontSize: 12, color: C.grey)),
+            _Dot(C.expense),
+            Text(' Keluar', style: TextStyle(fontSize: 12, color: C.grey)),
           ]),
           const SizedBox(height: 16),
           SizedBox(height: 170, child: _Chart(buckets: s.chart())),
@@ -97,15 +100,23 @@ class DashboardPage extends StatelessWidget {
       ),
       const SizedBox(height: 16),
       Row(children: [
-        Expanded(child: FilledButton.icon(
-          onPressed: () => _add(context, 'income'),
-          style: FilledButton.styleFrom(backgroundColor: C.income, foregroundColor: Colors.white),
-          icon: const Icon(Icons.add_rounded), label: const Text('Pemasukan'))),
+        Expanded(
+          child: FilledButton.icon(
+            onPressed: () => _add(context, 'income'),
+            style: FilledButton.styleFrom(backgroundColor: C.income, foregroundColor: Colors.white),
+            icon: const Icon(Icons.add_rounded),
+            label: const Text('Pemasukan'),
+          ),
+        ),
         const SizedBox(width: 12),
-        Expanded(child: FilledButton.icon(
-          onPressed: () => _add(context, 'expense'),
-          style: FilledButton.styleFrom(backgroundColor: C.expense, foregroundColor: Colors.white),
-          icon: const Icon(Icons.remove_rounded), label: const Text('Pengeluaran'))),
+        Expanded(
+          child: FilledButton.icon(
+            onPressed: () => _add(context, 'expense'),
+            style: FilledButton.styleFrom(backgroundColor: C.expense, foregroundColor: Colors.white),
+            icon: const Icon(Icons.remove_rounded),
+            label: const Text('Pengeluaran'),
+          ),
+        ),
       ]),
       const SizedBox(height: 22),
       Row(children: [
@@ -114,15 +125,26 @@ class DashboardPage extends StatelessWidget {
         TextButton(onPressed: onSeeAll, child: const Text('Lihat semua')),
       ]),
       if (recent.isEmpty)
-        const FCard(child: Center(child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 18),
-          child: Text('Belum ada transaksi.\nMulai catat pemasukan atau pengeluaran pertama Anda.', textAlign: TextAlign.center, style: TextStyle(color: C.grey)))))
+        const FCard(
+          child: Center(
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 18),
+              child: Text(
+                'Belum ada transaksi. Mulai catat pemasukan atau pengeluaran pertama Anda.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: C.grey),
+              ),
+            ),
+          ),
+        )
       else
         for (final t in recent)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: TxTile(
-              tx: t, cat: s.cat(t.categoryId), showDate: true,
+              tx: t,
+              cat: s.cat(t.categoryId),
+              showDate: true,
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TransactionFormPage(type: t.type, tx: t))),
             ),
           ),
@@ -157,7 +179,7 @@ class _Stat extends StatelessWidget {
           const SizedBox(height: 2),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(hide ? '${currentCurrency.label}  : rp(value), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: color)),
+            child: Text(hide ? '${currentCurrency.label} ••••' : rp(value), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: color)),
           ),
         ]),
       );
@@ -182,7 +204,9 @@ class _Chart extends StatelessWidget {
       borderData: FlBorderData(show: false),
       barTouchData: BarTouchData(enabled: false),
       titlesData: FlTitlesData(
-        leftTitles: hidden, topTitles: hidden, rightTitles: hidden,
+        leftTitles: hidden,
+        topTitles: hidden,
+        rightTitles: hidden,
         bottomTitles: AxisTitles(
           sideTitles: SideTitles(
             showTitles: true,
