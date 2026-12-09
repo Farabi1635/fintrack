@@ -157,7 +157,7 @@ class _Stat extends StatelessWidget {
           const SizedBox(height: 2),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(hide ? 'Rp ••••' : rp(value), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: color)),
+            child: Text(hide ? '${currentCurrency.label}  : rp(value), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: color)),
           ),
         ]),
       );
